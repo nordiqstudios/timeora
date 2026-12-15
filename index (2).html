@@ -1,0 +1,258 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TimeOra – World Clock</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080e19;color:#fff;
+ font-family:Arial,sans-serif;min-height:100vh;
+}
+header{
+ padding:23px 7%;display:flex;justify-content:space-between;
+ align-items:center;border-bottom:1px solid #202b3d;
+}
+.logo{font-size:25px;font-weight:800}
+.logo span{color:#54c8ff}
+header small{color:#8796aa}
+main{max-width:950px;margin:75px auto;padding:20px;text-align:center}
+.tag{color:#54c8ff;font-size:12px;letter-spacing:3px}
+h1{font-size:48px;margin:15px 0}
+.subtitle{color:#9eacc0}
+.clock{
+ margin:45px auto 25px;padding:35px 15px;
+ background:#111c2d;border:1px solid #263750;
+ border-radius:20px;
+}
+#time{font-size:clamp(48px,10vw,90px);font-weight:700;letter-spacing:3px}
+#date{color:#9eacc0;margin-top:12px}
+.panel{
+ max-width:650px;margin:30px auto;background:#111c2d;
+ border:1px solid #263750;border-radius:16px;padding:25px;
+ text-align:left;
+}
+label{display:block;margin-bottom:12px;color:#b9c9dc}
+input,select{
+ width:100%;padding:15px;border-radius:9px;
+ border:1px solid #34445c;background:#0a1322;
+ color:white;font-size:16px;outline:none;
+}
+select{margin-top:12px}
+.info{display:flex;justify-content:space-between;
+ gap:10px;margin-top:22px;color:#9eacc0;flex-wrap:wrap}
+footer{text-align:center;color:#65758d;padding:40px 15px}
+</style>
+<style>
+/* Styles for the starter page. They only apply to its own classes. */
+.hello-page {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: #f5f2ed;
+  color: #1b1817;
+}
+
+.hello-card {
+  max-width: 28rem;
+  margin: 1.5rem;
+  padding: 2rem;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+}
+
+.hello-card h1 {
+  margin-top: 0;
+  color: #c2560c;
+}
+
+.hello-card button {
+  padding: 0.6rem 1.2rem;
+  border: 0;
+  border-radius: 8px;
+  background: #fe9615;
+  color: #1b1817;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">TIME<span>ORA</span></div>
+ <small>WORLD CLOCK</small>
+</header>
+
+<main>
+ <div class="tag">THE WORLD AT A GLANCE</div>
+ <h1>Time, Anywhere.</h1>
+ <p class="subtitle">Discover the current local time anywhere in the world.</p>
+
+ <div class="clock">
+  <div id="location">Helsinki, Finland</div>
+  <div id="time">00:00:00</div>
+  <div id="date">Loading date...</div>
+ </div>
+
+ <div class="panel">
+  <label for="search">Search for a country or city</label>
+  <input id="search" placeholder="Search countries or cities...">
+
+  <label for="country" style="margin-top:20px">Select a location</label>
+  <select id="country"></select>
+
+  <div class="info">
+   <span id="zone">Time zone</span>
+   <span id="offset">UTC</span>
+  </div>
+ </div>
+</main>
+
+<footer>
+ TIMEORA · A WORLD CLOCK PROJECT<br><br>
+ Developed by Nordiq Studio
+</footer>
+
+<script>
+const locations = [
+["Finland","Helsinki","Europe/Helsinki"],
+["Sweden","Stockholm","Europe/Stockholm"],
+["Norway","Oslo","Europe/Oslo"],
+["Denmark","Copenhagen","Europe/Copenhagen"],
+["Iceland","Reykjavik","Atlantic/Reykjavik"],
+["United Kingdom","London","Europe/London"],
+["Ireland","Dublin","Europe/Dublin"],
+["France","Paris","Europe/Paris"],
+["Germany","Berlin","Europe/Berlin"],
+["Spain","Madrid","Europe/Madrid"],
+["Portugal","Lisbon","Europe/Lisbon"],
+["Italy","Rome","Europe/Rome"],
+["Netherlands","Amsterdam","Europe/Amsterdam"],
+["Belgium","Brussels","Europe/Brussels"],
+["Switzerland","Zurich","Europe/Zurich"],
+["Austria","Vienna","Europe/Vienna"],
+["Poland","Warsaw","Europe/Warsaw"],
+["Czechia","Prague","Europe/Prague"],
+["Greece","Athens","Europe/Athens"],
+["Turkey","Istanbul","Europe/Istanbul"],
+["Ukraine","Kyiv","Europe/Kyiv"],
+["Russia","Moscow","Europe/Moscow"],
+["United States","New York","America/New_York"],
+["United States","Los Angeles","America/Los_Angeles"],
+["United States","Chicago","America/Chicago"],
+["United States","Denver","America/Denver"],
+["Canada","Toronto","America/Toronto"],
+["Canada","Vancouver","America/Vancouver"],
+["Mexico","Mexico City","America/Mexico_City"],
+["Brazil","São Paulo","America/Sao_Paulo"],
+["Argentina","Buenos Aires","America/Argentina/Buenos_Aires"],
+["Chile","Santiago","America/Santiago"],
+["Japan","Tokyo","Asia/Tokyo"],
+["China","Shanghai","Asia/Shanghai"],
+["South Korea","Seoul","Asia/Seoul"],
+["India","New Delhi","Asia/Kolkata"],
+["Thailand","Bangkok","Asia/Bangkok"],
+["Singapore","Singapore","Asia/Singapore"],
+["Indonesia","Jakarta","Asia/Jakarta"],
+["Philippines","Manila","Asia/Manila"],
+["Malaysia","Kuala Lumpur","Asia/Kuala_Lumpur"],
+["United Arab Emirates","Dubai","Asia/Dubai"],
+["Saudi Arabia","Riyadh","Asia/Riyadh"],
+["Israel","Jerusalem","Asia/Jerusalem"],
+["Australia","Sydney","Australia/Sydney"],
+["Australia","Perth","Australia/Perth"],
+["New Zealand","Auckland","Pacific/Auckland"],
+["Egypt","Cairo","Africa/Cairo"],
+["South Africa","Johannesburg","Africa/Johannesburg"],
+["Kenya","Nairobi","Africa/Nairobi"],
+["Nigeria","Lagos","Africa/Lagos"],
+["Morocco","Casablanca","Africa/Casablanca"]
+];
+
+const select=document.getElementById("country");
+const search=document.getElementById("search");
+let current=0;
+
+function populate(filter=""){
+ select.innerHTML="";
+ locations.forEach((item,index)=>{
+  if(item.join(" ").toLowerCase().includes(filter.toLowerCase())){
+   const option=document.createElement("option");
+   option.value=index;
+   option.textContent=item[0]+" – "+item[1];
+   select.appendChild(option);
+  }
+ });
+ if(select.options.length){
+  const found=[...select.options].some(o=>Number(o.value)===current);
+  select.value=found?current:select.options[0].value;
+  current=Number(select.value);
+ }
+ update();
+}
+
+function update(){
+ if(!locations[current])return;
+ const [country,city,zone]=locations[current];
+ const now=new Date();
+
+ document.getElementById("location").textContent=city+", "+country;
+ document.getElementById("time").textContent=
+  new Intl.DateTimeFormat("en-GB",{
+   timeZone:zone,hour:"2-digit",minute:"2-digit",
+   second:"2-digit",hour12:false
+  }).format(now);
+
+ document.getElementById("date").textContent=
+  new Intl.DateTimeFormat("en-GB",{
+   timeZone:zone,weekday:"long",day:"numeric",
+   month:"long",year:"numeric"
+  }).format(now);
+
+ document.getElementById("zone").textContent=zone;
+
+ const parts=new Intl.DateTimeFormat("en-US",{
+  timeZone:zone,timeZoneName:"longOffset"
+ }).formatToParts(now);
+ document.getElementById("offset").textContent=
+  parts.find(p=>p.type==="timeZoneName")?.value||"UTC";
+}
+
+select.addEventListener("change",()=>{
+ current=Number(select.value);
+ update();
+});
+
+search.addEventListener("input",()=>{
+ populate(search.value);
+});
+
+populate();
+setInterval(update,250);
+</script>
+<script>
+// Script for the starter page. It does nothing if the button isn't there.
+const button = document.getElementById('greet');
+const message = document.getElementById('message');
+let clicks = 0;
+
+if (button && message) {
+  button.addEventListener('click', () => {
+    clicks += 1;
+    message.textContent = `Hello! You clicked ${clicks} time${clicks === 1 ? '' : 's'}.`;
+    console.log('Button clicked', clicks);
+  });
+}
+
+</script>
+</body>
+</html>
+
